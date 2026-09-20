@@ -1,0 +1,181 @@
+@import "tailwindcss";
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+}
+
+.font-editorial {
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.font-sans-ui {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f0f11;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #e11d48;
+}
+
+/* Medical Hero Animations */
+@keyframes ecgScroll {
+  0% {
+    stroke-dashoffset: 1000;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes radarSweep {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes medicalHeartbeat {
+  0%, 100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.12);
+  }
+  28% {
+    transform: scale(1.02);
+  }
+  42% {
+    transform: scale(1.16);
+  }
+  70% {
+    transform: scale(1);
+  }
+}
+
+@keyframes pulseAura {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0.2;
+  }
+  100% {
+    transform: scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes floatCardSlow {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(0.5deg);
+  }
+}
+
+@keyframes floatCardDelayed {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(7px) rotate(-0.5deg);
+  }
+}
+
+.animate-ecg-line {
+  stroke-dasharray: 400;
+  animation: ecgScroll 4s linear infinite;
+}
+
+.animate-radar-sweep {
+  animation: radarSweep 4s linear infinite;
+  transform-origin: center;
+}
+
+.animate-heartbeat-glow {
+  animation: medicalHeartbeat 1.8s ease-in-out infinite;
+}
+
+.animate-pulse-aura {
+  animation: pulseAura 2.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) infinite;
+}
+
+.animate-float-slow {
+  animation: floatCardSlow 4.5s ease-in-out infinite;
+}
+
+.animate-float-delayed {
+  animation: floatCardDelayed 5.2s ease-in-out infinite 1s;
+}
+
+/* 3D Red Blood Cell (Erythrocyte) Realism */
+.rbc-cell {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ff4d6d 0%, #d90429 45%, #9b001a 80%, #59000e 100%);
+  box-shadow: 
+    inset 0 0 14px rgba(60, 0, 10, 0.85),
+    inset 0 4px 8px rgba(255, 180, 190, 0.4),
+    0 10px 25px rgba(180, 0, 30, 0.35),
+    0 4px 10px rgba(0, 0, 0, 0.25);
+  position: relative;
+  transition: transform 0.4s ease;
+}
+
+.rbc-cell::after {
+  content: '';
+  position: absolute;
+  top: 25%;
+  left: 25%;
+  width: 50%;
+  height: 50%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, rgba(80, 0, 15, 0.85) 0%, rgba(180, 0, 30, 0.1) 70%, transparent 100%);
+  filter: blur(1px);
+}
+
+@keyframes cellDrift {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg) scale(1);
+  }
+  33% {
+    transform: translateY(-8px) rotate(4deg) scale(1.02);
+  }
+  66% {
+    transform: translateY(6px) rotate(-3deg) scale(0.98);
+  }
+}
+
+.animate-cell-drift {
+  animation: cellDrift 6s ease-in-out infinite;
+}
+
+.animate-cell-drift-fast {
+  animation: cellDrift 4.2s ease-in-out infinite 0.8s;
+}
+
+.animate-cell-drift-slow {
+  animation: cellDrift 8s ease-in-out infinite 2s;
+}
+

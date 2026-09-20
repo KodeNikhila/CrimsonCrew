@@ -1,0 +1,6 @@
+{
+  "name": "Crimson Crew - Emergency Blood Donor Network for Hospitals",
+  "description": "Hospital blood donor locator with real-time matching, proximity filtering, verified emergency contacts, interactive donation center map, and donor-recipient benefits.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
