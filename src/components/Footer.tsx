@@ -6,6 +6,7 @@ interface FooterProps {
   onOpenEmergencyModal: () => void;
   onOpenRegisterModal: () => void;
   onOpenLogin?: () => void;
+  onOpenCrew?: () => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -13,6 +14,7 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenEmergencyModal,
   onOpenRegisterModal,
   onOpenLogin,
+  onOpenCrew,
 }) => {
   return (
     <footer className="border-t border-neutral-900 bg-neutral-950 text-neutral-400 text-xs">
@@ -77,10 +79,11 @@ export const Footer: React.FC<FooterProps> = ({
             <ul className="mt-4 space-y-2.5">
               <li>
                 <button
-                  onClick={() => onNavigate('registered-directory')}
-                  className="hover:text-rose-300 transition"
+                  type="button"
+                  onClick={() => (onOpenCrew ? onOpenCrew() : onNavigate('hero'))}
+                  className="hover:text-rose-300 transition cursor-pointer"
                 >
-                  Registered Donor & Hospital Directory
+                  Crew Directory (Restricted)
                 </button>
               </li>
               <li>

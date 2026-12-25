@@ -5,14 +5,14 @@ interface NavbarProps {
   onOpenLoginModal: () => void;
   onOpenRegisterModal: () => void;
   onNavigateHome?: () => void;
-  onNavigateDirectory?: () => void;
+  onOpenCrew?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenLoginModal,
   onOpenRegisterModal,
   onNavigateHome,
-  onNavigateDirectory,
+  onOpenCrew,
 }) => {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-rose-950/40 bg-neutral-950/85 backdrop-blur-xl transition-all">
@@ -34,26 +34,29 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Right End: Directory, Login and Register */}
+        {/* Right End: Crew, Login and Register */}
         <div className="flex items-center gap-3">
-          {onNavigateDirectory && (
+          {onOpenCrew && (
             <button
-              onClick={onNavigateDirectory}
-              className="hidden sm:inline-flex rounded-xl px-3.5 py-2 text-xs font-semibold text-neutral-300 transition hover:bg-neutral-900 hover:text-white border border-transparent hover:border-neutral-800 cursor-pointer"
+              type="button"
+              onClick={onOpenCrew}
+              className="rounded-xl px-3.5 py-2 text-xs font-semibold text-neutral-300 transition hover:bg-neutral-900 hover:text-white border border-transparent hover:border-neutral-800 whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Directory
+              Crew
             </button>
           )}
           <button
+            type="button"
             onClick={onOpenLoginModal}
-            className="rounded-xl px-4 py-2 text-xs font-semibold text-neutral-300 transition hover:bg-neutral-900 hover:text-white border border-neutral-800"
+            className="rounded-xl px-4 py-2 text-xs font-semibold text-neutral-300 transition hover:bg-neutral-900 hover:text-white border border-neutral-800 whitespace-nowrap shrink-0 cursor-pointer"
           >
             Login
           </button>
 
           <button
+            type="button"
             onClick={onOpenRegisterModal}
-            className="rounded-xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 px-4 py-2 text-xs font-bold text-white shadow-md shadow-rose-950/80 transition hover:brightness-110 active:scale-95"
+            className="rounded-xl bg-gradient-to-r from-rose-600 via-red-600 to-rose-700 px-4 py-2 text-xs font-bold text-white shadow-md shadow-rose-950/80 transition hover:brightness-110 active:scale-95 whitespace-nowrap shrink-0 cursor-pointer"
           >
             Register
           </button>

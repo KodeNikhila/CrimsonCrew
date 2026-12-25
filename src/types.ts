@@ -192,3 +192,23 @@ export interface DonorDonationEntry {
   units: number;
   type: 'Whole Blood' | 'Platelets' | 'Plasma';
 }
+
+export interface WebsiteReview {
+  id: string;
+  author: string;
+  role: 'Donor' | 'Hospital Staff' | 'Recipient' | 'Visitor';
+  affiliation: string;
+  rating: 1 | 2 | 3 | 4 | 5;
+  comment: string;
+  bloodGroup?: BloodGroup;
+  verified: boolean;
+  createdAt: string;
+}
+
+export interface CrewSession {
+  username: string;
+  slotLabel: string;
+  loginAt: string;
+  loginNumber: number;
+}
+

@@ -20,15 +20,18 @@ import { HospitalVerifyModal } from './components/HospitalVerifyModal';
 import { LoginModal } from './components/LoginModal';
 import { LoginPage } from './components/LoginPage';
 import { RegisterPage } from './components/RegisterPage';
-import { RegisteredDirectorySection } from './components/RegisteredDirectorySection';
 import { HospitalDashboard } from './components/HospitalDashboard';
 import { DonorDashboard } from './components/DonorDashboard';
+import { CrewLoginPage } from './components/CrewLoginPage';
+import { CrewConsole } from './components/CrewConsole';
 import {
   Donor,
   BloodGroup,
+  CrewSession,
   DonorAccountRecord,
   HospitalAccountRecord,
   PortalBloodRequest,
+  WebsiteReview,
 } from './types';
 import { MOCK_DONORS } from './data/mockData';
 import {
@@ -39,11 +42,18 @@ import {
   resetStoredDatasets,
 } from './data/storedAccounts';
 import { loadRequests, saveRequests } from './data/dashboardStore';
+import { loadWebsiteReviews, saveWebsiteReviews } from './data/crewStore';
 import { CheckCircle2, Siren } from 'lucide-react';
 
 export default function App() {
   const [currentView, setCurrentView] = useState<
-    'home' | 'login' | 'register' | 'hospital-dashboard' | 'donor-dashboard'
+    | 'home'
+    | 'login'
+    | 'register'
+    | 'hospital-dashboard'
+    | 'donor-dashboard'
+    | 'crew-login'
+    | 'crew-console'
   >('home');
   // Start with verified staff mode enabled so hospital reviewers can immediately test direct contact, with toggle anytime
   const [isVerifiedStaff, setIsVerifiedStaff] = useState<boolean>(true);
@@ -58,6 +68,8 @@ export default function App() {
   const [storedHospitals, setStoredHospitals] = useState<HospitalAccountRecord[]>(() => loadStoredHospitals());
   const [activeHospital, setActiveHospital] = useState<HospitalAccountRecord | null>(null);
   const [activeDonor, setActiveDonor] = useState<DonorAccountRecord | null>(null);
+  const [crewSession, setCrewSession] = useState<CrewSession | null>(null);
+  const [websiteReviews, setWebsiteReviews] = useState<WebsiteReview[]>(() => loadWebsiteReviews());
   const [portalRequests, setPortalRequests] = useState<PortalBloodRequest[]>(() => loadRequests());
 
   const showToast = (message: string, type: 'success' | 'alert' = 'success') => {
@@ -136,8 +148,41 @@ export default function App() {
   const handleLogout = () => {
     setActiveHospital(null);
     setActiveDonor(null);
+    setCrewSession(null);
     setCurrentView('home');
     showToast('You have been logged out securely.');
+  };
+
+  const handleOpenCrew = () => {
+    if (crewSession) {
+      setCurrentView('crew-console');
+    } else {
+      setCurrentView('crew-login');
+    }
+  };
+
+  const handleCrewLoginSuccess = (session: CrewSession) => {
+    setCrewSession(session);
+    setCurrentView('crew-console');
+    showToast(`Welcome ${session.username}! Signed in to Crew Console.`);
+  };
+
+  const handleAddWebsiteReview = (review: WebsiteReview) => {
+    setWebsiteReviews((prev) => {
+      const updated = [review, ...prev];
+      saveWebsiteReviews(updated);
+      return updated;
+    });
+    showToast('Thank you! Your review and rating have been saved.', 'success');
+  };
+
+  const handleDeleteWebsiteReview = (id: string) => {
+    setWebsiteReviews((prev) => {
+      const updated = prev.filter((r) => r.id !== id);
+      saveWebsiteReviews(updated);
+      return updated;
+    });
+    showToast('Review removed.', 'alert');
   };
 
   const handleCreatePortalRequest = (req: PortalBloodRequest) => {
@@ -291,7 +336,26 @@ export default function App() {
         </div>
       )}
 
-      {currentView === 'hospital-dashboard' && (activeHospital || storedHospitals[0]) ? (
+      {currentView === 'crew-console' && crewSession ? (
+        <CrewConsole
+          session={crewSession}
+          donors={storedDonors}
+          hospitals={storedHospitals}
+          bloodRequests={portalRequests}
+          reviews={websiteReviews}
+          onAddReview={handleAddWebsiteReview}
+          onDeleteReview={handleDeleteWebsiteReview}
+          onResetDatasets={handleResetDatasets}
+          onOpenRegister={() => setCurrentView('register')}
+          onLogout={handleLogout}
+          onNotify={showToast}
+        />
+      ) : currentView === 'crew-login' ? (
+        <CrewLoginPage
+          onBackToHome={() => setCurrentView('home')}
+          onSuccess={handleCrewLoginSuccess}
+        />
+      ) : currentView === 'hospital-dashboard' && (activeHospital || storedHospitals[0]) ? (
         <HospitalDashboard
           hospital={activeHospital || storedHospitals[0]}
           donors={storedDonors}
@@ -340,7 +404,7 @@ export default function App() {
             onOpenLoginModal={() => setCurrentView('login')}
             onOpenRegisterModal={() => setCurrentView('register')}
             onNavigateHome={() => scrollToSection('hero')}
-            onNavigateDirectory={() => scrollToSection('registered-directory')}
+            onOpenCrew={handleOpenCrew}
           />
 
           {/* Main Body */}
@@ -365,16 +429,11 @@ export default function App() {
             {/* 5. Interactive Map: Nearby Donation Centers with Live Stock Levels */}
             <DonationCentersMap />
 
-            {/* 6. Stored Donor & Hospital Account Registry */}
-            <RegisteredDirectorySection
-              donors={storedDonors}
-              hospitals={storedHospitals}
-              onResetDatasets={handleResetDatasets}
-              onOpenRegister={() => setCurrentView('register')}
+            {/* 6. Testimonials & 5-Star Reviews Section */}
+            <TestimonialsSection
+              reviews={websiteReviews}
+              onAddReview={handleAddWebsiteReview}
             />
-
-            {/* 7. Testimonials Section */}
-            <TestimonialsSection />
 
             {/* 7. Frequently Asked Questions (Accordion matching Reference Image) */}
             <FaqSection />
@@ -386,6 +445,7 @@ export default function App() {
             onOpenEmergencyModal={handleOpenGeneralEmergency}
             onOpenRegisterModal={() => setCurrentView('register')}
             onOpenLogin={() => setCurrentView('login')}
+            onOpenCrew={handleOpenCrew}
           />
         </>
       )}
