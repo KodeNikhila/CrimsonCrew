@@ -25,13 +25,13 @@ import {
   X,
   Stethoscope
 } from 'lucide-react';
-import { BloodGroup, Donor } from '../types';
+import { BloodGroup, Donor, DonorAccountRecord, HospitalAccountRecord } from '../types';
 
 interface RegisterPageProps {
   onBackToHome: () => void;
   onSwitchToLogin: () => void;
-  onRegisterDonorSuccess?: (donor: Donor) => void;
-  onRegisterHospitalSuccess?: (hospitalName: string, regNo: string) => void;
+  onRegisterDonorSuccess?: (donor: Donor, record?: DonorAccountRecord) => void;
+  onRegisterHospitalSuccess?: (hospitalName: string, regNo: string, record?: HospitalAccountRecord) => void;
 }
 
 export const RegisterPage: React.FC<RegisterPageProps> = ({
@@ -209,8 +209,38 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
       setIsSubmitting(true);
       setTimeout(() => {
         setIsSubmitting(false);
+        const newHospitalRecord: HospitalAccountRecord = {
+          id: `hosp-${Date.now()}`,
+          name: hospitalInfo.name.trim(),
+          type: hospitalInfo.type,
+          registrationNumber: hospitalInfo.regNumber.trim(),
+          address: hospitalInfo.address.trim(),
+          state: hospitalInfo.state.trim(),
+          city: hospitalInfo.city.trim(),
+          pincode: hospitalInfo.pincode.trim(),
+          contactNumber: hospitalInfo.contactNumber.trim(),
+          officialEmail: hospitalInfo.officialEmail.trim(),
+          authorizedPersonName: authorizedPerson.name.trim(),
+          designation: authorizedPerson.designation,
+          authorizedPersonMobile: authorizedPerson.mobileNumber.trim(),
+          authorizedPersonEmail: authorizedPerson.email.trim(),
+          certificateFilename: legalVerification.regCertificateName || 'Uploaded certificate',
+          licenseNumber: legalVerification.regLicenseNumber.trim(),
+          issuingAuthority: legalVerification.issuingAuthority.trim(),
+          dateOfRegistration: legalVerification.dateOfRegistration || new Date().toLocaleDateString('en-GB').replace(/\//g, '-'),
+          expiryDate: legalVerification.expiryDate || 'N/A',
+          operatesBloodCentre: legalVerification.operatesBloodCentre,
+          bloodCentreRegNumber: legalVerification.operatesBloodCentre ? legalVerification.bloodCentreRegNumber.trim() : undefined,
+          bloodCentreName: legalVerification.operatesBloodCentre ? legalVerification.bloodCentreName.trim() : undefined,
+          bloodCentreLicenceDocName: legalVerification.operatesBloodCentre ? legalVerification.bloodCentreLicenceDocName : undefined,
+          bloodCentreContactNumber: legalVerification.operatesBloodCentre ? legalVerification.bloodCentreContactNumber.trim() : undefined,
+          username: hospitalAccount.username.trim(),
+          otpStatus: isOtpVerified ? 'Verified (demo OTP)' : 'Pending verification',
+          isTestRecord: false,
+          registeredAt: new Date().toLocaleDateString('en-GB').replace(/\//g, '-'),
+        };
         if (onRegisterHospitalSuccess) {
-          onRegisterHospitalSuccess(hospitalInfo.name, hospitalInfo.regNumber);
+          onRegisterHospitalSuccess(hospitalInfo.name, hospitalInfo.regNumber, newHospitalRecord);
         }
         onBackToHome();
       }, 1000);
@@ -265,8 +295,29 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
           avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&q=80&w=250',
           coordinates: { lat: 40.7580, lng: -73.9855 },
         };
+        const newDonorRecord: DonorAccountRecord = {
+          id: newDonor.id,
+          fullName: donorPersonal.fullName.trim(),
+          dateOfBirth: donorPersonal.dobOrAge.trim(),
+          age: parsedAge,
+          gender: donorPersonal.gender,
+          bloodGroup: donorPersonal.bloodGroup,
+          bloodGroupLabel: `${donorPersonal.bloodGroup} (${donorPersonal.bloodGroup.endsWith('+') ? 'Positive' : 'Negative'})`,
+          mobileNumber: donorPersonal.mobileNumber.trim(),
+          email: donorPersonal.email.trim(),
+          houseStreet: donorAddress.houseStreet.trim() || 'Not specified',
+          state: donorAddress.state.trim(),
+          city: donorAddress.city.trim(),
+          pincode: donorAddress.pincode.trim(),
+          username: donorAccount.username.trim(),
+          mobileOtpStatus: isOtpVerified ? 'Verified (demo OTP)' : 'Pending verification',
+          emailVerificationStatus: isEmailVerified ? 'Verified (optional)' : 'Not verified - optional',
+          consentStatus: donorAccount.agreeTerms ? 'Accepted Terms & Conditions' : 'Pending',
+          isTestRecord: false,
+          registeredAt: new Date().toLocaleDateString('en-GB').replace(/\//g, '-'),
+        };
         if (onRegisterDonorSuccess) {
-          onRegisterDonorSuccess(newDonor);
+          onRegisterDonorSuccess(newDonor, newDonorRecord);
         }
         onBackToHome();
       }, 1000);

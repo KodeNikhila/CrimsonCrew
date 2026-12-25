@@ -15,16 +15,27 @@ import {
   HeartHandshake
 } from 'lucide-react';
 
+import { DonorAccountRecord, HospitalAccountRecord } from '../types';
+
 interface LoginPageProps {
   onBackToHome: () => void;
-  onLoginSuccess: (role: 'staff' | 'donor', identifier: string) => void;
+  onLoginSuccess: (
+    role: 'staff' | 'donor',
+    identifier: string,
+    matchedHospital?: HospitalAccountRecord,
+    matchedDonor?: DonorAccountRecord
+  ) => void;
   onSwitchToRegister: () => void;
+  storedDonors?: DonorAccountRecord[];
+  storedHospitals?: HospitalAccountRecord[];
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({
   onBackToHome,
   onLoginSuccess,
   onSwitchToRegister,
+  storedDonors = [],
+  storedHospitals = [],
 }) => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -38,9 +49,33 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setIsLoading(true);
     setTimeout(() => {
       setIsLoading(false);
-      const user = username.trim() || (loginType === 'staff' ? 'Dr. Claire Beauchamp' : 'Alex Mercer');
-      onLoginSuccess(loginType, user);
-      onBackToHome();
+      const query = username.trim().toLowerCase();
+      let displayLabel = username.trim();
+
+      if (loginType === 'staff') {
+        const matchedHospital = storedHospitals.find(
+          (h) =>
+            h.username.toLowerCase() === query ||
+            h.officialEmail.toLowerCase() === query ||
+            h.registrationNumber.toLowerCase() === query ||
+            h.authorizedPersonEmail.toLowerCase() === query
+        );
+        displayLabel = matchedHospital
+          ? `${matchedHospital.name} (${matchedHospital.registrationNumber})`
+          : displayLabel || storedHospitals[0]?.name || 'Dr. Claire Beauchamp';
+        onLoginSuccess(loginType, displayLabel, matchedHospital);
+      } else {
+        const matchedDonor = storedDonors.find(
+          (d) =>
+            d.username.toLowerCase() === query ||
+            d.email.toLowerCase() === query ||
+            d.mobileNumber === username.trim()
+        );
+        displayLabel = matchedDonor
+          ? `${matchedDonor.fullName} • ${matchedDonor.bloodGroup}`
+          : displayLabel || storedDonors[0]?.fullName || 'Alex Mercer';
+        onLoginSuccess(loginType, displayLabel, undefined, matchedDonor);
+      }
     }, 600);
   };
 
@@ -257,7 +292,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 type="button"
                 onClick={() => {
                   onLoginSuccess(loginType, 'google-user@hospital.net');
-                  onBackToHome();
                 }}
                 className="h-11 w-11 rounded-full bg-black text-white hover:bg-neutral-800 flex items-center justify-center transition shadow-sm hover:scale-105 active:scale-95 cursor-pointer"
                 title="Continue with Google"
@@ -270,7 +304,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 type="button"
                 onClick={() => {
                   onLoginSuccess(loginType, 'apple-user@appleid.com');
-                  onBackToHome();
                 }}
                 className="h-11 w-11 rounded-full bg-black text-white hover:bg-neutral-800 flex items-center justify-center transition shadow-sm hover:scale-105 active:scale-95 cursor-pointer"
                 title="Continue with Apple"
@@ -286,7 +319,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                 type="button"
                 onClick={() => {
                   onLoginSuccess(loginType, 'sso-medical-officer@healthnet.org');
-                  onBackToHome();
                 }}
                 className="h-11 w-11 rounded-full bg-black text-white hover:bg-neutral-800 flex items-center justify-center transition shadow-sm hover:scale-105 active:scale-95 cursor-pointer"
                 title="Continue with Medical SSO"

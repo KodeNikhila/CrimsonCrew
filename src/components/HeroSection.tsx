@@ -26,82 +26,79 @@ export const HeroSection: React.FC = () => {
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         
-        {/* TOP SECTION: Massive Headline & Top 2 Clinical Parameters */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        {/* TOP SECTION: Massive Headline & Clinical Parameters Placed Below */}
+        <div className="flex flex-col items-start text-left">
           
-          {/* Main Display Headline (Inspired by Template in Image 1) */}
-          <div className="lg:col-span-5 flex flex-col items-start text-left">
-            <span className="text-xl sm:text-2xl font-medium text-neutral-300 tracking-tight">
-              When Seconds Decide Lives,
+          <span className="text-xl sm:text-2xl font-medium text-neutral-300 tracking-tight">
+            When Seconds Decide Lives,
+          </span>
+
+          <div className="mt-1 flex flex-col">
+            <span className="font-editorial text-5xl sm:text-7xl xl:text-8xl font-black tracking-tight text-white leading-[0.95]">
+              BLOOD
             </span>
-
-            <div className="mt-1 flex flex-col">
+            
+            <div className="relative inline-flex items-baseline">
+              {/* Word with Red Ribbon integrated at letter 'A' */}
               <span className="font-editorial text-5xl sm:text-7xl xl:text-8xl font-black tracking-tight text-white leading-[0.95]">
-                BLOOD
+                DISP
               </span>
-              
-              <div className="relative inline-flex items-baseline">
-                {/* Word with Red Ribbon integrated at letter 'A' */}
-                <span className="font-editorial text-5xl sm:text-7xl xl:text-8xl font-black tracking-tight text-white leading-[0.95]">
-                  DISP
-                </span>
 
-                {/* The Red Medical Ribbon Icon integrated as the 'A' */}
-                <div className="relative inline-flex items-center justify-center -mx-1 sm:-mx-2 translate-y-1">
-                  {/* Stylized Red Awareness Ribbon */}
-                  <svg 
-                    className="w-12 h-14 sm:w-16 sm:h-20 drop-shadow-[0_8px_16px_rgba(225,29,72,0.4)]" 
-                    viewBox="0 0 100 130" 
-                    fill="none"
-                  >
-                    <defs>
-                      <linearGradient id="ribbonGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                        <stop offset="0%" stopColor="#ff4d6d" />
-                        <stop offset="50%" stopColor="#e11d48" />
-                        <stop offset="100%" stopColor="#881337" />
-                      </linearGradient>
-                      <linearGradient id="ribbonGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stopColor="#fb7185" />
-                        <stop offset="50%" stopColor="#f43f5e" />
-                        <stop offset="100%" stopColor="#4c0519" />
-                      </linearGradient>
-                      <filter id="ribbonShadow" x="-20%" y="-20%" width="140%" height="140%">
-                        <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#1a0006" floodOpacity="0.7"/>
-                      </filter>
-                    </defs>
-                    {/* Ribbon Left Loop */}
-                    <path
-                      d="M 50 15 C 32 15, 20 30, 20 50 C 20 72, 35 90, 68 122 L 78 110 C 50 82, 38 68, 38 50 C 38 38, 44 28, 50 28 Z"
-                      fill="url(#ribbonGrad1)"
-                    />
-                    {/* Ribbon Right Loop (Overlaps left loop) */}
-                    <path
-                      d="M 50 15 C 68 15, 80 30, 80 50 C 80 72, 65 90, 32 122 L 22 110 C 50 82, 62 68, 62 50 C 62 38, 56 28, 50 28 Z"
-                      fill="url(#ribbonGrad2)"
-                      filter="url(#ribbonShadow)"
-                    />
-                    {/* Center crossover knot fold accent */}
-                    <path 
-                      d="M 44 65 L 56 65 L 50 78 Z" 
-                      fill="#4c0519" 
-                      opacity="0.8"
-                    />
-                  </svg>
-                </div>
-
-                <span className="font-editorial text-5xl sm:text-7xl xl:text-8xl font-black tracking-tight text-white leading-[0.95]">
-                  TCH
-                </span>
+              {/* The Red Medical Ribbon Icon integrated as the 'A' */}
+              <div className="relative inline-flex items-center justify-center -mx-1 sm:-mx-2 translate-y-1">
+                {/* Stylized Red Awareness Ribbon */}
+                <svg 
+                  className="w-12 h-14 sm:w-16 sm:h-20 drop-shadow-[0_8px_16px_rgba(225,29,72,0.4)]" 
+                  viewBox="0 0 100 130" 
+                  fill="none"
+                >
+                  <defs>
+                    <linearGradient id="ribbonGrad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="#ff4d6d" />
+                      <stop offset="50%" stopColor="#e11d48" />
+                      <stop offset="100%" stopColor="#881337" />
+                    </linearGradient>
+                    <linearGradient id="ribbonGrad2" x1="100%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#fb7185" />
+                      <stop offset="50%" stopColor="#f43f5e" />
+                      <stop offset="100%" stopColor="#4c0519" />
+                    </linearGradient>
+                    <filter id="ribbonShadow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feDropShadow dx="0" dy="4" stdDeviation="4" floodColor="#1a0006" floodOpacity="0.7"/>
+                    </filter>
+                  </defs>
+                  {/* Ribbon Left Loop */}
+                  <path
+                    d="M 50 15 C 32 15, 20 30, 20 50 C 20 72, 35 90, 68 122 L 78 110 C 50 82, 38 68, 38 50 C 38 38, 44 28, 50 28 Z"
+                    fill="url(#ribbonGrad1)"
+                  />
+                  {/* Ribbon Right Loop (Overlaps left loop) */}
+                  <path
+                    d="M 50 15 C 68 15, 80 30, 80 50 C 80 72, 65 90, 32 122 L 22 110 C 50 82, 62 68, 62 50 C 62 38, 56 28, 50 28 Z"
+                    fill="url(#ribbonGrad2)"
+                    filter="url(#ribbonShadow)"
+                  />
+                  {/* Center crossover knot fold accent */}
+                  <path 
+                    d="M 44 65 L 56 65 L 50 78 Z" 
+                    fill="#4c0519" 
+                    opacity="0.8"
+                  />
+                </svg>
               </div>
-            </div>
 
-            <p className="mt-3 text-xs sm:text-sm font-semibold tracking-wider text-rose-400 uppercase">
-              Emergency Trauma & Resuscitation Network
-            </p>
+              <span className="font-editorial text-5xl sm:text-7xl xl:text-8xl font-black tracking-tight text-white leading-[0.95]">
+                TCH
+              </span>
+            </div>
           </div>
 
-          {/* Top 2 Clinical Parameters (Structured like Image 1 Top Row) */}
-          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-8 pt-4 lg:pt-6">
+          <p className="mt-3 text-xs sm:text-sm font-semibold tracking-wider text-rose-400 uppercase">
+            Emergency Trauma & Resuscitation Network
+          </p>
+
+          {/* Clinical Parameters: 14.2 min Response & 100% Certified placed directly BELOW the headline */}
+          <div className="mt-8 sm:mt-10 grid grid-cols-1 sm:grid-cols-2 gap-8 lg:gap-14 w-full max-w-3xl">
             
             {/* Parameter 1: 14.2 min Response */}
             <div className="flex flex-col">

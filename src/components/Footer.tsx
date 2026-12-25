@@ -77,6 +77,14 @@ export const Footer: React.FC<FooterProps> = ({
             <ul className="mt-4 space-y-2.5">
               <li>
                 <button
+                  onClick={() => onNavigate('registered-directory')}
+                  className="hover:text-rose-300 transition"
+                >
+                  Registered Donor & Hospital Directory
+                </button>
+              </li>
+              <li>
+                <button
                   onClick={() => onNavigate('donation-centers')}
                   className="hover:text-rose-300 transition"
                 >

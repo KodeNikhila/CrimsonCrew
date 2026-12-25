@@ -81,3 +81,114 @@ export interface FAQItem {
   question: string;
   answer: string;
 }
+
+export interface DonorAccountRecord {
+  id: string;
+  fullName: string;
+  dateOfBirth: string;
+  age: number;
+  gender: 'Male' | 'Female' | 'Other' | 'Prefer not to say';
+  bloodGroup: BloodGroup;
+  bloodGroupLabel: string;
+  mobileNumber: string;
+  email: string;
+  houseStreet: string;
+  state: string;
+  city: string;
+  pincode: string;
+  username: string;
+  mobileOtpStatus: string;
+  emailVerificationStatus: string;
+  consentStatus: string;
+  isTestRecord: boolean;
+  registeredAt: string;
+}
+
+export interface HospitalAccountRecord {
+  id: string;
+  name: string;
+  type: 'Government' | 'Private' | 'Trust' | 'Other';
+  registrationNumber: string;
+  address: string;
+  state: string;
+  city: string;
+  pincode: string;
+  contactNumber: string;
+  officialEmail: string;
+  authorizedPersonName: string;
+  designation: string;
+  authorizedPersonMobile: string;
+  authorizedPersonEmail: string;
+  certificateFilename: string;
+  licenseNumber: string;
+  issuingAuthority: string;
+  dateOfRegistration: string;
+  expiryDate: string;
+  operatesBloodCentre: boolean;
+  bloodCentreRegNumber?: string;
+  bloodCentreName?: string;
+  bloodCentreLicenceDocName?: string;
+  bloodCentreContactNumber?: string;
+  username: string;
+  otpStatus: string;
+  isTestRecord: boolean;
+  registeredAt: string;
+}
+
+export interface PortalBloodRequest {
+  id: string;
+  hospitalName: string;
+  bloodGroup: BloodGroup;
+  units: number;
+  urgency: 'Critical' | 'Urgent' | 'Routine';
+  department: string;
+  notes: string;
+  status: 'Open' | 'Donor Accepted' | 'Fulfilled';
+  acceptedBy?: string;
+  declinedBy?: string[];
+  patientName?: string;
+  hospitalLocation?: string;
+  contactNumber?: string;
+  requiredDate?: string;
+  approvalStatus?: 'Pending Review' | 'Approved' | 'Rejected' | 'Fulfilled';
+  appointmentDate?: string;
+  createdAt: string;
+}
+
+export interface TransfusionRecord {
+  id: string;
+  patientName: string;
+  patientId: string;
+  bloodGroup: BloodGroup;
+  units: number;
+  date: string;
+  clinician: string;
+  notes: string;
+}
+
+export interface DonationAppointment {
+  id: string;
+  donorName: string;
+  bloodGroup: BloodGroup;
+  date: string;
+  time: string;
+  type: 'Whole Blood' | 'Platelets' | 'Plasma';
+  status: 'Scheduled' | 'Completed' | 'Cancelled';
+}
+
+export interface StaffMember {
+  id: string;
+  name: string;
+  role: string;
+  department: string;
+  contact: string;
+}
+
+export interface DonorDonationEntry {
+  id: string;
+  date: string;
+  center: string;
+  bloodGroup: BloodGroup;
+  units: number;
+  type: 'Whole Blood' | 'Platelets' | 'Plasma';
+}

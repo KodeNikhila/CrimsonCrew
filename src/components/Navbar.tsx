@@ -5,12 +5,14 @@ interface NavbarProps {
   onOpenLoginModal: () => void;
   onOpenRegisterModal: () => void;
   onNavigateHome?: () => void;
+  onNavigateDirectory?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   onOpenLoginModal,
   onOpenRegisterModal,
   onNavigateHome,
+  onNavigateDirectory,
 }) => {
   return (
     <header className="sticky top-0 z-50 w-full border-b border-rose-950/40 bg-neutral-950/85 backdrop-blur-xl transition-all">
@@ -32,8 +34,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
         </div>
 
-        {/* Right End: Login and Register */}
+        {/* Right End: Directory, Login and Register */}
         <div className="flex items-center gap-3">
+          {onNavigateDirectory && (
+            <button
+              onClick={onNavigateDirectory}
+              className="hidden sm:inline-flex rounded-xl px-3.5 py-2 text-xs font-semibold text-neutral-300 transition hover:bg-neutral-900 hover:text-white border border-transparent hover:border-neutral-800 cursor-pointer"
+            >
+              Directory
+            </button>
+          )}
           <button
             onClick={onOpenLoginModal}
             className="rounded-xl px-4 py-2 text-xs font-semibold text-neutral-300 transition hover:bg-neutral-900 hover:text-white border border-neutral-800"

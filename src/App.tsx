@@ -20,12 +20,31 @@ import { HospitalVerifyModal } from './components/HospitalVerifyModal';
 import { LoginModal } from './components/LoginModal';
 import { LoginPage } from './components/LoginPage';
 import { RegisterPage } from './components/RegisterPage';
-import { Donor, BloodGroup } from './types';
+import { RegisteredDirectorySection } from './components/RegisteredDirectorySection';
+import { HospitalDashboard } from './components/HospitalDashboard';
+import { DonorDashboard } from './components/DonorDashboard';
+import {
+  Donor,
+  BloodGroup,
+  DonorAccountRecord,
+  HospitalAccountRecord,
+  PortalBloodRequest,
+} from './types';
 import { MOCK_DONORS } from './data/mockData';
+import {
+  loadStoredDonors,
+  loadStoredHospitals,
+  saveStoredDonors,
+  saveStoredHospitals,
+  resetStoredDatasets,
+} from './data/storedAccounts';
+import { loadRequests, saveRequests } from './data/dashboardStore';
 import { CheckCircle2, Siren } from 'lucide-react';
 
 export default function App() {
-  const [currentView, setCurrentView] = useState<'home' | 'login' | 'register'>('home');
+  const [currentView, setCurrentView] = useState<
+    'home' | 'login' | 'register' | 'hospital-dashboard' | 'donor-dashboard'
+  >('home');
   // Start with verified staff mode enabled so hospital reviewers can immediately test direct contact, with toggle anytime
   const [isVerifiedStaff, setIsVerifiedStaff] = useState<boolean>(true);
   const [emergencyModalOpen, setEmergencyModalOpen] = useState<boolean>(false);
@@ -35,6 +54,11 @@ export default function App() {
   const [preselectedDonor, setPreselectedDonor] = useState<Donor | null>(null);
   const [activeToast, setActiveToast] = useState<{ message: string; type: 'success' | 'alert' } | null>(null);
   const [donorsList, setDonorsList] = useState<Donor[]>(MOCK_DONORS);
+  const [storedDonors, setStoredDonors] = useState<DonorAccountRecord[]>(() => loadStoredDonors());
+  const [storedHospitals, setStoredHospitals] = useState<HospitalAccountRecord[]>(() => loadStoredHospitals());
+  const [activeHospital, setActiveHospital] = useState<HospitalAccountRecord | null>(null);
+  const [activeDonor, setActiveDonor] = useState<DonorAccountRecord | null>(null);
+  const [portalRequests, setPortalRequests] = useState<PortalBloodRequest[]>(() => loadRequests());
 
   const showToast = (message: string, type: 'success' | 'alert' = 'success') => {
     setActiveToast({ message, type });
@@ -64,13 +88,142 @@ export default function App() {
     showToast('Hospital ER credentials verified. Emergency direct contact & dispatch unlocked.');
   };
 
-  const handleLoginSuccess = (role: 'staff' | 'donor', identifier: string) => {
+  const handleLoginSuccess = (
+    role: 'staff' | 'donor',
+    identifier: string,
+    matchedHospital?: HospitalAccountRecord,
+    matchedDonor?: DonorAccountRecord
+  ) => {
+    const query = identifier.trim().toLowerCase();
     if (role === 'staff') {
+      const hospitalAccount =
+        matchedHospital ??
+        storedHospitals.find(
+          (h) =>
+            h.username.toLowerCase() === query ||
+            h.officialEmail.toLowerCase() === query ||
+            h.registrationNumber.toLowerCase() === query ||
+            h.name.toLowerCase() === query
+        ) ??
+        storedHospitals[0] ??
+        null;
+      setActiveHospital(hospitalAccount);
+      setActiveDonor(null);
       setIsVerifiedStaff(true);
-      showToast(`Authenticated as Hospital Staff (${identifier}). Emergency direct dispatch unlocked.`);
+      setCurrentView('hospital-dashboard');
+      showToast(
+        `Authenticated as Hospital Staff (${hospitalAccount?.name || identifier}).`
+      );
     } else {
-      showToast(`Welcome back! Logged in as ${identifier}.`);
+      const donorAccount =
+        matchedDonor ??
+        storedDonors.find(
+          (d) =>
+            d.username.toLowerCase() === query ||
+            d.email.toLowerCase() === query ||
+            d.mobileNumber === identifier.trim() ||
+            d.fullName.toLowerCase() === query
+        ) ??
+        storedDonors[0] ??
+        null;
+      setActiveDonor(donorAccount);
+      setActiveHospital(null);
+      setCurrentView('donor-dashboard');
+      showToast(`Welcome back! Logged in as ${donorAccount?.fullName || identifier}.`);
     }
+  };
+
+  const handleLogout = () => {
+    setActiveHospital(null);
+    setActiveDonor(null);
+    setCurrentView('home');
+    showToast('You have been logged out securely.');
+  };
+
+  const handleCreatePortalRequest = (req: PortalBloodRequest) => {
+    setPortalRequests((prev) => {
+      const updated = [req, ...prev];
+      saveRequests(updated);
+      return updated;
+    });
+  };
+
+  const handleUpdatePortalRequestStatus = (
+    id: string,
+    status: PortalBloodRequest['status']
+  ) => {
+    setPortalRequests((prev) => {
+      const updated = prev.map((r) =>
+        r.id === id
+          ? {
+              ...r,
+              status,
+              approvalStatus:
+                status === 'Fulfilled'
+                  ? ('Fulfilled' as const)
+                  : status === 'Donor Accepted'
+                  ? ('Approved' as const)
+                  : r.approvalStatus,
+            }
+          : r
+      );
+      saveRequests(updated);
+      return updated;
+    });
+  };
+
+  const handleAcceptPortalRequest = (requestId: string, donorName: string, donorId?: string) => {
+    setPortalRequests((prev) => {
+      const updated = prev.map((r) =>
+        r.id === requestId
+          ? {
+              ...r,
+              status: 'Donor Accepted' as const,
+              acceptedBy: donorName,
+              declinedBy: donorId ? (r.declinedBy || []).filter((id) => id !== donorId) : r.declinedBy,
+              approvalStatus: 'Pending Review' as const,
+              appointmentDate: r.appointmentDate || r.requiredDate || r.createdAt.slice(0, 10),
+            }
+          : r
+      );
+      saveRequests(updated);
+      return updated;
+    });
+    showToast(`Thank you ${donorName}! The hospital has been notified of your response.`);
+  };
+
+  const handleDeclinePortalRequest = (requestId: string, donorId: string, donorName?: string) => {
+    setPortalRequests((prev) => {
+      const updated = prev.map((r) => {
+        if (r.id !== requestId) return r;
+        const declined = Array.from(new Set([...(r.declinedBy || []), donorId]));
+        const wasAcceptedByThisDonor = donorName && r.acceptedBy === donorName;
+        return {
+          ...r,
+          declinedBy: declined,
+          ...(wasAcceptedByThisDonor
+            ? {
+                status: 'Open' as const,
+                acceptedBy: undefined,
+                approvalStatus: undefined,
+                appointmentDate: undefined,
+              }
+            : {}),
+        };
+      });
+      saveRequests(updated);
+      return updated;
+    });
+    showToast('Request declined. You will not be scheduled for this donation.', 'alert');
+  };
+
+  const handleUpdateDonorRecord = (updatedDonor: DonorAccountRecord) => {
+    setStoredDonors((prev) => {
+      const updated = prev.map((d) => (d.id === updatedDonor.id ? updatedDonor : d));
+      saveStoredDonors(updated);
+      return updated;
+    });
+    setActiveDonor(updatedDonor);
   };
 
   const handleOpenEmergencyWithDonor = (donor: Donor) => {
@@ -87,14 +240,35 @@ export default function App() {
     showToast(`Code Red Broadcast Transmitted: ${details.units} units of ${details.bloodGroup} requested at ${details.hospital}`);
   };
 
-  const handleRegisterDonorSuccess = (newDonor: Donor) => {
+  const handleRegisterDonorSuccess = (newDonor: Donor, record?: DonorAccountRecord) => {
     setDonorsList((prev) => [newDonor, ...prev]);
-    showToast(`Welcome ${newDonor.name}! Your ${newDonor.bloodGroup} profile is now active on the network.`, 'success');
+    if (record) {
+      setStoredDonors((prev) => {
+        const updated = [record, ...prev];
+        saveStoredDonors(updated);
+        return updated;
+      });
+    }
+    showToast(`Welcome ${newDonor.name}! Your ${newDonor.bloodGroup} profile is now active and stored.`, 'success');
   };
 
-  const handleRegisterHospitalSuccess = (hospitalName: string, regNo: string) => {
+  const handleRegisterHospitalSuccess = (hospitalName: string, regNo: string, record?: HospitalAccountRecord) => {
     setIsVerifiedStaff(true);
-    showToast(`Hospital Registered: ${hospitalName} (${regNo}) is now verified for emergency trauma triage.`, 'success');
+    if (record) {
+      setStoredHospitals((prev) => {
+        const updated = [record, ...prev];
+        saveStoredHospitals(updated);
+        return updated;
+      });
+    }
+    showToast(`Hospital Registered: ${hospitalName} (${regNo}) is now stored and verified for emergency triage.`, 'success');
+  };
+
+  const handleResetDatasets = () => {
+    const reset = resetStoredDatasets();
+    setStoredDonors(reset.donors);
+    setStoredHospitals(reset.hospitals);
+    showToast('Stored directory reset to the 10 uploaded donor and 10 hospital seed records.', 'success');
   };
 
   return (
@@ -117,25 +291,45 @@ export default function App() {
         </div>
       )}
 
-      {currentView === 'login' ? (
+      {currentView === 'hospital-dashboard' && (activeHospital || storedHospitals[0]) ? (
+        <HospitalDashboard
+          hospital={activeHospital || storedHospitals[0]}
+          donors={storedDonors}
+          bloodRequests={portalRequests}
+          onCreateRequest={handleCreatePortalRequest}
+          onUpdateRequestStatus={handleUpdatePortalRequestStatus}
+          onLogout={handleLogout}
+          onNotify={showToast}
+        />
+      ) : currentView === 'donor-dashboard' && (activeDonor || storedDonors[0]) ? (
+        <DonorDashboard
+          donor={activeDonor || storedDonors[0]}
+          hospitals={storedHospitals}
+          bloodRequests={portalRequests}
+          onUpdateDonor={handleUpdateDonorRecord}
+          onAcceptRequest={handleAcceptPortalRequest}
+          onDeclineRequest={handleDeclinePortalRequest}
+          onLogout={handleLogout}
+          onNotify={showToast}
+        />
+      ) : currentView === 'login' ? (
         <LoginPage
           onBackToHome={() => setCurrentView('home')}
-          onLoginSuccess={(role, identifier) => {
-            handleLoginSuccess(role, identifier);
-            setCurrentView('home');
-          }}
+          onLoginSuccess={handleLoginSuccess}
           onSwitchToRegister={() => setCurrentView('register')}
+          storedDonors={storedDonors}
+          storedHospitals={storedHospitals}
         />
       ) : currentView === 'register' ? (
         <RegisterPage
           onBackToHome={() => setCurrentView('home')}
           onSwitchToLogin={() => setCurrentView('login')}
-          onRegisterDonorSuccess={(donor) => {
-            handleRegisterDonorSuccess(donor);
+          onRegisterDonorSuccess={(donor, record) => {
+            handleRegisterDonorSuccess(donor, record);
             setCurrentView('home');
           }}
-          onRegisterHospitalSuccess={(name, reg) => {
-            handleRegisterHospitalSuccess(name, reg);
+          onRegisterHospitalSuccess={(name, reg, record) => {
+            handleRegisterHospitalSuccess(name, reg, record);
             setCurrentView('home');
           }}
         />
@@ -146,6 +340,7 @@ export default function App() {
             onOpenLoginModal={() => setCurrentView('login')}
             onOpenRegisterModal={() => setCurrentView('register')}
             onNavigateHome={() => scrollToSection('hero')}
+            onNavigateDirectory={() => scrollToSection('registered-directory')}
           />
 
           {/* Main Body */}
@@ -170,7 +365,15 @@ export default function App() {
             {/* 5. Interactive Map: Nearby Donation Centers with Live Stock Levels */}
             <DonationCentersMap />
 
-            {/* 6. Testimonials Section */}
+            {/* 6. Stored Donor & Hospital Account Registry */}
+            <RegisteredDirectorySection
+              donors={storedDonors}
+              hospitals={storedHospitals}
+              onResetDatasets={handleResetDatasets}
+              onOpenRegister={() => setCurrentView('register')}
+            />
+
+            {/* 7. Testimonials Section */}
             <TestimonialsSection />
 
             {/* 7. Frequently Asked Questions (Accordion matching Reference Image) */}
