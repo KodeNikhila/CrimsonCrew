@@ -29,9 +29,7 @@ Finding suitable blood donors during emergency situations is a major challenge. 
 
 ## Technologies Used
 
-- Frontend: [HTML, CSS, JavaScript / Your actual frontend technologies]
-- Backend: [Add your backend technology]
-- Database: [Add your database]
+- HTML, CSS, Typescript
 - Development Tools: Visual Studio Code, Git, and GitHub.
 
 ## Working Process
